@@ -20,7 +20,15 @@ The main download provides the body view, FreeLook, and NPC look-at.
 
 Mods replacing `player_base.animgraph` conflict with height support. IFP disables height adjustment if compatibility checks fail; the other features remain available. After an unsupported game update, remove the Height download until a compatible build is available.
 
-For Immersive Third Person, also extract **Immersive First Person - ITP Compatibility.zip** into the game directory and remove `archive\pc\mod\ImmersiveFirstPersonHeight.archive`. Keep the compatibility archive's `0_` filename prefix. Repeat this after updating the Height download. The compatibility package requires ITP and the Height download's RED4ext plugin.
+### Immersive Third Person 2.0.2
+
+You only need the compatibility patch if you use Height with ITP. Height changes apply in first person.
+
+1. Install ITP and its dependencies, then the main IFP and Height downloads.
+2. Remove `archive\pc\mod\ImmersiveFirstPersonHeight.archive`. Keep the Height plugin in `red4ext`.
+3. Extract **Immersive First Person - ITP Compatibility.zip** from the GitHub release into the game directory. Keep the `0_` filename prefix.
+
+Repeat steps 2 and 3 after updating Height.
 
 ## Use
 
