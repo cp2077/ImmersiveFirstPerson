@@ -156,4 +156,23 @@ assert(not RuntimeHeight.IsAvailable(), "old native plugin must fail closed")
 assert(#writes == writesBeforeIncompatible, "missing compensation control must not publish height")
 near(RuntimeHeight.GetEffectiveHeightCentimeters(), 0, 0.001, "failed controls leave neutral height")
 
+RuntimeHeight.ResetPlayer()
+local mainOnlyPlayer = playerWrapper(46, 1)
+mainOnlyPlayer.ImmersiveFirstPersonGetHeightGraphStatus = nil
+local lookAtWritesBeforeMainOnly = #lookAtWrites
+RuntimeHeight.Update(0.2, mainOnlyPlayer, true, true, 8, nil)
+assert(RuntimeHeight.IsAddonMissing(), "missing native plugin should report the height add-on as missing")
+assert(not RuntimeHeight.IsAvailable(), "missing height add-on must disable height")
+assert(not RuntimeHeight.IsCompatibilityPending(), "missing height add-on should stop compatibility polling")
+assert(lookAtWrites[#lookAtWrites] == true and #lookAtWrites > lookAtWritesBeforeMainOnly,
+    "look-at redirection should work without the height add-on")
+assert(#writes == writesBeforeIncompatible, "missing height add-on must not publish height")
+
+RuntimeHeight.ResetPlayer()
+local noRedscriptPlayer = playerWrapper(47, 1)
+noRedscriptPlayer.ImmersiveFirstPersonSetHeadLookAtEnabled = nil
+RuntimeHeight.Update(0.2, noRedscriptPlayer, true, true, 8, nil)
+assert(not RuntimeHeight.IsAddonMissing(), "look-at failure must not report the height add-on as missing")
+assert(RuntimeHeight.IsAvailable(), "look-at failure must not disable a compatible height add-on")
+
 print(("RuntimeHeight tests passed (%d graph writes, %d log messages)"):format(#writes, #logs))

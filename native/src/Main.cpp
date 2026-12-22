@@ -137,7 +137,7 @@ HeightGraphStatus InspectHeightGraph(RED4ext::ent::Entity* aEntity)
 }
 
 void GetHeightGraphStatus(RED4ext::IScriptable* aContext, RED4ext::CStackFrame* aFrame,
-                          int32_t* aOut, int64_t)
+                          int32_t* aOut, const RED4ext::rtti::IType*)
 {
     aFrame->code++;
     if (aOut)
@@ -209,8 +209,8 @@ RED4EXT_C_EXPORT void RED4EXT_CALL Query(RED4ext::v1::PluginInfo* aInfo)
 {
     aInfo->name = L"Immersive First Person";
     aInfo->author = L"Immersive First Person contributors";
-    aInfo->version = RED4EXT_V1_SEMVER(0, 3, 0);
-    aInfo->runtime = RED4EXT_V1_RUNTIME_VERSION_2_50;
+    aInfo->version = RED4EXT_V1_SEMVER(0, 4, 0);
+    aInfo->runtime = RED4EXT_V1_RUNTIME_VERSION_2_51;
     aInfo->sdk = RED4EXT_V1_SDK_VERSION_CURRENT;
 }
 

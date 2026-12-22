@@ -104,15 +104,9 @@ local function configureLookAt(player, enabled)
         return
     end
 
+    -- Look-at lives in REDscript and does not depend on the optional height add-on.
     local ok = pcall(setLookAtEnabled, player, enabled)
-    if ok then
-        state.lookAtApplied = enabled
-    else
-        state.nativeAvailable = false
-        state.graphStatus = GRAPH_STATUS.WAITING
-        state.lookAtApplied = nil
-        setStatus("RED4ext native plugin unavailable")
-    end
+    state.lookAtApplied = ok and enabled or nil
 end
 
 local function setBlendInput(player, name, value)
@@ -283,6 +277,10 @@ end
 function RuntimeHeight.IsAvailable()
     return state.nativeAvailable == true
         and state.graphStatus == GRAPH_STATUS.COMPATIBLE
+end
+
+function RuntimeHeight.IsAddonMissing()
+    return state.nativeAvailable == false
 end
 
 function RuntimeHeight.IsCompatibilityPending()

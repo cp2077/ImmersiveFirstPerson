@@ -26,7 +26,7 @@ jobs:
         shell: pwsh
         run: |
           git clone --filter=blob:none https://github.com/WopsS/RED4ext.SDK.git "${{ runner.temp }}\RED4ext.SDK"
-          git -C "${{ runner.temp }}\RED4ext.SDK" checkout 5246e659d783e5834cc08a90e56c8932c9ed3449
+          git -C "${{ runner.temp }}\RED4ext.SDK" checkout f9b8e142ef2c151025190fa0ab8210f3d94429bc
 
       - name: Build native plugin
         shell: pwsh
@@ -125,10 +125,12 @@ jobs:
         env:
           NEXUSMODS_API_KEY: ${{ secrets.NEXUSMODS_API_KEY }}
           NEXUSMODS_FILE_ID: ${{ vars.NEXUSMODS_FILE_ID }}
+          NEXUSMODS_HEIGHT_FILE_ID: ${{ vars.NEXUSMODS_HEIGHT_FILE_ID }}
           NEXUSMODS_MOD_ID: ${{ vars.NEXUSMODS_MOD_ID }}
         run: |
           [[ -n "$NEXUSMODS_API_KEY" ]] || { echo "Missing repository secret NEXUSMODS_API_KEY" >&2; exit 1; }
           [[ -n "$NEXUSMODS_FILE_ID" ]] || { echo "Missing repository variable NEXUSMODS_FILE_ID" >&2; exit 1; }
+          [[ -n "$NEXUSMODS_HEIGHT_FILE_ID" ]] || { echo "Missing repository variable NEXUSMODS_HEIGHT_FILE_ID" >&2; exit 1; }
           [[ -n "$NEXUSMODS_MOD_ID" ]] || { echo "Missing repository variable NEXUSMODS_MOD_ID" >&2; exit 1; }
 
       - name: Download native plugin
@@ -161,17 +163,20 @@ jobs:
             [[ "$entry" == */ ]] && continue
             case "$entry" in
               "${archive_root}init.lua"|"${archive_root}Modules/"*.lua|\
-              "red4ext/plugins/ImmersiveFirstPerson/ImmersiveFirstPerson.dll"|\
               "r6/scripts/ImmersiveFirstPerson/LookAt.reds"|\
-              "r6/scripts/ImmersiveFirstPerson/References.reds"|\
-              "archive/pc/mod/ImmersiveFirstPersonHeight.archive") ;;
+              "r6/scripts/ImmersiveFirstPerson/References.reds") ;;
               *) echo "Unexpected archive entry: $entry" >&2; exit 1 ;;
             esac
           done < <(unzip -Z1 "$archive")
 
-          height_entry_count=$(unzip -Z1 "$archive" | grep -Fc 'archive/pc/mod/ImmersiveFirstPersonHeight.archive' || true)
-          [[ "$height_entry_count" -eq 1 ]] || {
-            echo "Main package must contain the height archive exactly once" >&2
+          height_package="build/Immersive First Person - Height.zip"
+          unzip -t "$height_package"
+          height_entries=$(unzip -Z1 "$height_package" | sed '/\/$/d' | sort)
+          expected_height_entries=$(printf '%s\n' \
+            'archive/pc/mod/ImmersiveFirstPersonHeight.archive' \
+            'red4ext/plugins/ImmersiveFirstPerson/ImmersiveFirstPerson.dll')
+          [[ "$height_entries" == "$expected_height_entries" ]] || {
+            echo "Height package must contain only the native plugin and height archive" >&2
             exit 1
           }
 
@@ -191,6 +196,7 @@ jobs:
         run: |
           gh release upload "$RELEASE_TAG" \
             "build/Immersive First Person.zip" \
+            "build/Immersive First Person - Height.zip" \
             "build/Immersive First Person - ITP Compatibility.zip" \
             --clobber
 
@@ -210,3 +216,18 @@ jobs:
           update_mod_version: true
           mod_id: ${{ vars.NEXUSMODS_MOD_ID }}
           changelog: ${{ steps.release.outputs.changelog }}
+
+      - name: Upload the height add-on to Nexus Mods
+        uses: Nexus-Mods/upload-action@c96019556046053aa26044b44396cd38929daf23 # v1.0.0-beta.10
+        with:
+          api_key: ${{ secrets.NEXUSMODS_API_KEY }}
+          file_id: ${{ vars.NEXUSMODS_HEIGHT_FILE_ID }}
+          filename: build/Immersive First Person - Height.zip
+          display_name: Immersive First Person - Height
+          description: Optional height adjustment for Immersive First Person. Requires RED4ext and the matching main file.
+          version: ${{ steps.release.outputs.version }}
+          category: optional
+          archive_existing_version: false
+          primary_mod_manager_download: false
+          allow_mod_manager_download: true
+          update_mod_version: false

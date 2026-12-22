@@ -375,10 +375,10 @@ local function tooltipIfHovered(text)
 end
 
 local heightUnavailableMessages = {
-    ["RED4ext native plugin unavailable"] = "Install or enable IFP's native plugin and RED4ext, then restart the game.",
-    ["height graph is incompatible"] = "Install the height archive from this IFP release, then restart the game.",
-    ["height archive missing or overridden"] = "Install or enable IFP's height archive, then restart the game. Another animation mod may be overriding it.",
-    ["interaction height compatibility check failed"] = "Height adjustment does not support this game build. Install a compatible IFP release.",
+    ["RED4ext native plugin unavailable"] = "Height adjustment requires the optional Height download and RED4ext. Install both, then restart the game.",
+    ["height graph is incompatible"] = "Install the Height download matching this IFP release, then restart the game.",
+    ["height archive missing or overridden"] = "Install the Height download's archive, then restart the game. Another animation mod may be overriding it.",
+    ["interaction height compatibility check failed"] = "Height adjustment does not support this game build. Install a compatible Height download.",
     ["height controls could not be written"] = "Height adjustment could not be applied. Restart the game; if it persists, check ImmersiveFirstPerson.log.",
 }
 
@@ -632,12 +632,15 @@ function ImmersiveFirstPerson.Init()
             end
         end
 
-        Config.inner.heightAdjustmentEnabled, changed = ImGui.Checkbox(
-            "Enable height adjustment",
-            Config.inner.heightAdjustmentEnabled
-        )
-        if changed then
-            Config.SaveConfig()
+        local heightAddonMissing = RuntimeHeight.IsAddonMissing()
+        if not heightAddonMissing then
+            Config.inner.heightAdjustmentEnabled, changed = ImGui.Checkbox(
+                "Enable height adjustment",
+                Config.inner.heightAdjustmentEnabled
+            )
+            if changed then
+                Config.SaveConfig()
+            end
         end
 
         drawCompatibilityWarnings()
@@ -683,28 +686,32 @@ function ImmersiveFirstPerson.Init()
 
         ImGui.Separator()
         ImGui.Text("Height")
-        Config.inner.gigaVEnabled, changed = ImGui.Checkbox(
-            "GigaV",
-            Config.inner.gigaVEnabled
-        )
-        tooltipIfHovered("Unlocks adjustments from -100 to +200 cm.")
-        if changed then
-            Config.SaveConfig()
-        end
+        if not heightAddonMissing then
+            Config.inner.gigaVEnabled, changed = ImGui.Checkbox(
+                "GigaV",
+                Config.inner.gigaVEnabled
+            )
+            tooltipIfHovered("Unlocks adjustments from -100 to +200 cm.")
+            if changed then
+                Config.SaveConfig()
+            end
 
-        Config.inner.externalHeightControlEnabled, changed = ImGui.Checkbox(
-            "Allow other mods to control height",
-            Config.inner.externalHeightControlEnabled
-        )
-        tooltipIfHovered("Other mods can add temporary offsets or disable height adjustment. Turning this off restores your settings.")
-        if changed then
-            Config.SaveConfig()
-            if not Config.inner.externalHeightControlEnabled then
-                HeightControl.ClearExternalChanges()
+            Config.inner.externalHeightControlEnabled, changed = ImGui.Checkbox(
+                "Allow other mods to control height",
+                Config.inner.externalHeightControlEnabled
+            )
+            tooltipIfHovered("Other mods can add temporary offsets or disable height adjustment. Turning this off restores your settings.")
+            if changed then
+                Config.SaveConfig()
+                if not Config.inner.externalHeightControlEnabled then
+                    HeightControl.ClearExternalChanges()
+                end
             end
         end
 
-        if not GameSession.IsLoaded() then
+        if heightAddonMissing then
+            ImGui.TextWrapped(heightUnavailableMessages[RuntimeHeight.GetStatus()])
+        elseif not GameSession.IsLoaded() then
             ImGui.TextWrapped(
                 "Load a save to check height compatibility and adjust height."
             )

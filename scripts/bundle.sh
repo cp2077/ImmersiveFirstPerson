@@ -52,9 +52,7 @@ rm -rf "$package_root"
 mkdir -p "$package_root"
 cd "$package_root"
 mkdir -p bin/x64/plugins/cyber_engine_tweaks/mods/ImmersiveFirstPerson/
-mkdir -p red4ext/plugins/ImmersiveFirstPerson/
 mkdir -p r6/scripts/ImmersiveFirstPerson/
-mkdir -p archive/pc/mod/
 staged_init="bin/x64/plugins/cyber_engine_tweaks/mods/ImmersiveFirstPerson/init.lua"
 cp ../../init.lua "$staged_init"
 
@@ -70,12 +68,17 @@ if [[ "$mod_version" != "0.0.0-dev" ]]; then
 fi
 
 cp -r ../../Modules bin/x64/plugins/cyber_engine_tweaks/mods/ImmersiveFirstPerson/
-cp "$native_dll" red4ext/plugins/ImmersiveFirstPerson/ImmersiveFirstPerson.dll
 cp ../../r6/scripts/ImmersiveFirstPerson/*.reds r6/scripts/ImmersiveFirstPerson/
-cp "$height_archive" archive/pc/mod/ImmersiveFirstPersonHeight.archive
-create_zip "../Immersive First Person.zip" bin red4ext r6 archive
+create_zip "../Immersive First Person.zip" bin r6
+rm -rf bin r6
 
-rm archive/pc/mod/ImmersiveFirstPersonHeight.archive
+mkdir -p red4ext/plugins/ImmersiveFirstPerson/ archive/pc/mod/
+cp "$native_dll" red4ext/plugins/ImmersiveFirstPerson/ImmersiveFirstPerson.dll
+cp "$height_archive" archive/pc/mod/ImmersiveFirstPersonHeight.archive
+create_zip "../Immersive First Person - Height.zip" red4ext archive
+rm -rf red4ext archive
+
+mkdir -p archive/pc/mod/
 cp "$itp_archive" archive/pc/mod/0_ImmersiveFirstPerson_ITP_Compat.archive
 create_zip "../Immersive First Person - ITP Compatibility.zip" archive
-rm -rf bin red4ext r6 archive
+rm -rf archive

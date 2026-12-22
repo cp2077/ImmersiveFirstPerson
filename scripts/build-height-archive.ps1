@@ -18,7 +18,7 @@ $wolvenKitFull = [IO.Path]::GetFullPath($WolvenKit)
 $sourceArchive = Join-Path $gameRootFull 'archive\pc\content\basegame_1_engine.archive'
 $resourcePath = 'base\gameplay\anim_graphs\player_base.animgraph'
 $vanillaHash = '7989A96A5F6F520D67014E4360A3ADA06FB3D8A1574DF20955482A0E895A8454'
-# In-game-verified 2.5 graph cooked with WolvenKit CLI 8.18.0.
+# In-game-verified 2.5 graph cooked with WolvenKit CLI 8.18.0. Game 2.51 ships the same vanilla graph.
 $builtGraphHash = '0A2602FD40EEC3072D1823C1F597D4287029407846F21CBEC5B3D51E698F5BF1'
 
 foreach ($required in @($sourceArchive, $wolvenKitFull)) {
@@ -50,7 +50,7 @@ try {
     }
     $actualVanillaHash = (Get-FileHash -LiteralPath $vanillaGraph -Algorithm SHA256).Hash
     if ($actualVanillaHash -ne $vanillaHash) {
-        throw "The vanilla player animgraph does not match game 2.5. Expected $vanillaHash, got $actualVanillaHash."
+        throw "The vanilla player animgraph does not match game 2.5 or 2.51. Expected $vanillaHash, got $actualVanillaHash."
     }
 
     Write-Host 'Converting the vanilla animgraph to JSON'

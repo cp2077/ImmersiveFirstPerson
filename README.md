@@ -1,25 +1,32 @@
 # Immersive First Person
 
-Immersive First Person adds a first-person body view, FreeLook, and adjustable height for V in Cyberpunk 2077.
+Immersive First Person adds a first-person body view, FreeLook, and optional adjustable height for V in Cyberpunk 2077.
 
 Body correction applies while looking down with empty hands. FreeLook also works with a weapon equipped. Both yield to vehicles, workspots, scripted cameras, and forced animations. Height stays active during combat, ADS, scanner use, dialogue, and swimming; it returns to normal for vehicles, workspots, traversal, takedowns, body carrying, knockdowns, and camera-controlled scenes. FOV stays unchanged.
 
 ## Install
 
-Supports **Cyberpunk 2077 2.5**. After an unsupported game update, remove `archive\pc\mod\ImmersiveFirstPersonHeight.archive` or its ITP compatibility replacement until a compatible mod build is available.
+Supports **Cyberpunk 2077 2.51**.
 
-1. Install Cyber Engine Tweaks, RED4ext, and redscript.
+1. Install Cyber Engine Tweaks and redscript.
 2. Install **Immersive First Person** into the Cyberpunk 2077 directory containing the `bin` folder.
 
-Mods replacing `player_base.animgraph` conflict with height support. IFP disables height adjustment if compatibility checks fail; the other features remain available.
+The main download provides the body view, FreeLook, and NPC look-at.
 
-For Immersive Third Person, also extract **Immersive First Person - ITP Compatibility.zip** into the game directory and remove `archive\pc\mod\ImmersiveFirstPersonHeight.archive`. Keep the compatibility archive's `0_` filename prefix. Repeat this after updating the main package. The compatibility package requires ITP.
+### Height (optional)
+
+1. Install RED4ext.
+2. Install **Immersive First Person - Height** from the same release.
+
+Mods replacing `player_base.animgraph` conflict with height support. IFP disables height adjustment if compatibility checks fail; the other features remain available. After an unsupported game update, remove the Height download until a compatible build is available.
+
+For Immersive Third Person, also extract **Immersive First Person - ITP Compatibility.zip** into the game directory and remove `archive\pc\mod\ImmersiveFirstPersonHeight.archive`. Keep the compatibility archive's `0_` filename prefix. Repeat this after updating the Height download. The compatibility package requires ITP and the Height download's RED4ext plugin.
 
 ## Use
 
 In CET's **Bindings** tab, bind **FreeLook** under **Inputs** and **Toggle Enabled** under **Hotkeys**.
 
-Height adjustment changes leg proportions rather than scaling the whole body. Extreme settings can cause clipping and animation distortion.
+Height adjustment requires the Height download. It changes leg proportions rather than scaling the whole body. Extreme settings can cause clipping and animation distortion.
 
 ## API
 
